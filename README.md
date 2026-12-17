@@ -41,7 +41,7 @@ flowchart LR
   - A ₹1 lakh gaming setup came to ₹14,607 because the model budgeted ₹60k for an RTX PC that really costs ₹75k+, and the PC was silently dropped. Now every part is searched first, the plan is made from real prices, and code enforces the budget (swaps down when over, upgrades when under 85%).
   - The model picked a PC with integrated graphics while claiming "RTX 3050". Now code labels PCs by GPU from listing titles, rejects PC cases/cabinets, and for gaming keeps only dedicated-GPU PCs.
   - Picks pointing at listing numbers that don't exist are discarded; filler "highlights" ("Popular gifting choice") are filtered.
-- **Hedged LLM requests.** I timed each Gemini model on the project's key: the fastest answered in ~1.5–2s while others took 2–20s or returned "high demand". Siftly calls the fastest first and, if it hasn't answered in a few seconds, starts a backup model in parallel; the first valid answer wins, with a hard time budget per step.
+- **Hedged LLM requests.** I timed each Gemini model on the project's key (Dec 2026: the stable `gemini-3.1-flash-lite` ~1.3s, `gemini-3-flash-preview` ~2.5s, others 5–90s or "high demand"). Siftly calls the fastest stable model first and, if it hasn't answered in a few seconds, starts a backup model in parallel; the first valid answer wins, with a hard time budget per step.
 - **Data quality filters.** Overseas importers (which list inflated import prices) are filtered, http store links are upgraded to https, out-of-stock stores never become "lowest price", and prices below 55% / above 3× the median are flagged or dropped.
 - **Brand catalogs.** For "Bath & Body Works fruity mist", a descriptive query returned 36/40 overseas importers; searching the brand's catalog by product type returned the official India store at the real ₹999. Official stores are matched even when titles omit the brand.
 - **Free-plan limits and abuse protection.** 5 free searches per person per day (configurable), counted in Supabase via a `security definer` function (HMAC-hashed keys; no raw IPs stored), with an in-memory fallback.
@@ -51,7 +51,7 @@ flowchart LR
 ## Quality: tests and evals
 
 ```bash
-npm test        # 28 unit tests, no network (Gemini and SerpApi are stubbed)
+npm test        # 30 unit tests, no network (Gemini and SerpApi are stubbed)
 npm run eval    # 6 real searches against a running server, 34 checks (costs ~25–30 SerpApi credits)
 ```
 
@@ -94,6 +94,7 @@ npm test
 src/
 ├── app/
 │   ├── api/analyze/route.ts        # streaming search API: validation, rate limit, metrics
+│   ├── api/keepalive/route.ts      # daily cron: keeps the free Supabase project from pausing
 │   ├── page.tsx                    # chat UI, accounts, preferences, saved items
 │   └── layout.tsx
 ├── components/                     # ChatInput, ChatMessageBubble, ProductCard, PriceComparisonModal,
@@ -125,6 +126,7 @@ scripts/eval-search.mjs             # real-search quality eval
 - **Bank/card offers are partial:** Siftly shows the offers Google lists for each store; many bank-specific offers only appear on store pages.
 - **Product knowledge in explanations** (scent notes, "good for flat feet") comes from Gemini and isn't verified against store pages.
 - **Free API tiers:** the SerpApi free plan supports limited searches per month; heavy testing can exhaust it.
+- **Supabase free plan pauses** after about a week without activity. A daily Vercel cron (`/api/keepalive`, see `vercel.json`) makes one tiny database call to prevent that; if `CRON_SECRET` is set in Vercel, only the cron can call it.
 
 ## License
 

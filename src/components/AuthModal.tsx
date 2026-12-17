@@ -111,7 +111,11 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, onClose, passwordR
         return;
       }
     } catch {
-      // if the check fails, try anyway
+      // A network failure here means Supabase itself is unreachable (e.g. the project is paused):
+      // redirecting would land on a browser "site can't be reached" page, so stop and explain instead
+      setError(ACCOUNTS_DOWN);
+      setBusy(false);
+      return;
     }
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
     if (error) {
@@ -323,8 +327,12 @@ function Field(props: {
   );
 }
 
+const ACCOUNTS_DOWN = "Accounts are temporarily unavailable. You can still search without signing in; please try again later.";
+
 function friendlyError(msg?: string): string {
   if (!msg) return 'Something went wrong. Please try again.';
+  // Browsers word network failures differently: Chrome "Failed to fetch", Safari "Load failed", Node "fetch failed"
+  if (/failed to fetch|fetch failed|load failed|networkerror/i.test(msg)) return ACCOUNTS_DOWN;
   if (/invalid login credentials/i.test(msg)) return 'Wrong email or password.';
   if (/email not confirmed/i.test(msg)) return 'Please confirm your email first. Check your inbox for the link.';
   if (/already registered|already exists/i.test(msg)) return 'An account with this email already exists. Try signing in.';

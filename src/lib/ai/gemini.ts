@@ -2,7 +2,7 @@
  * Shared Gemini JSON caller with "hedged" requests for speed.
  *
  * Gemini's popular models are often overloaded (HTTP 503) or slow (8–20s). Measured on this key:
- * gemini-3-flash-preview answered in ~1.5–2s every time, while the flash-lite models took 2–20s.
+ * Speeds vary a lot between models and days (see DEFAULT_MODELS below for the latest measurements).
  *
  * Strategy: start the fastest model first. If it hasn't answered after `hedgeAfterMs`, or it fails,
  * start the next model in parallel. The first valid JSON answer wins and the rest are cancelled.
@@ -19,9 +19,16 @@ interface ModelSpec {
 
 import { currentMetrics } from '@/lib/metrics';
 
+/**
+ * Re-measured Dec 2026 (same small JSON prompt, 2 runs each):
+ * gemini-3.1-flash-lite (stable) ~1.2-1.5s, gemini-3-flash-preview ~2-3s,
+ * gemini-3.5-flash-lite 5-8s (and 503s), gemini-3.5-flash 23-92s.
+ * A stable model goes first because preview models can be changed or removed without notice;
+ * the preview model stays as the hedge in case the stable one is slow or busy.
+ */
 const DEFAULT_MODELS: ModelSpec[] = [
+  { name: 'gemini-3.1-flash-lite' },
   { name: 'gemini-3-flash-preview', config: { thinkingConfig: { thinkingLevel: 'minimal' } } },
-  { name: 'gemini-3.5-flash-lite' },
   { name: 'gemini-flash-lite-latest' },
 ];
 
