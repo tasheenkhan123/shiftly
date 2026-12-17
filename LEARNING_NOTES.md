@@ -133,6 +133,9 @@ Supabase: sign-in, chats, saved items, preferences, search quota (all with Row L
   (1) restore the project in the dashboard, (2) a daily cron that touches the database so it can't pause again,
   (3) the sign-in dialog now says "Accounts are temporarily unavailable" instead of redirecting to a dead page or
   showing a raw "Failed to fetch". Lesson: free tiers have hidden failure modes; a health check would have caught it.
+  Follow-up bug: my first keep-alive got `invalid arguments` from the database. My own SQL function checks its input
+  (key at least 16 characters, limit at most 1000), and I had sent `"keepalive"` with a limit of 1,000,000. The check
+  did its job; I fixed the caller. Lesson: validating input inside the database protects you even from your own code.
 
 ## Measured numbers (useful in interviews)
 - Searches took ~9-25 s (single product) and ~13-27 s (setups) on SerpApi, median **7 SerpApi calls** per search
