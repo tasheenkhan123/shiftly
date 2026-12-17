@@ -53,6 +53,7 @@ Supabase: sign-in, chats, saved items, preferences, search quota (all with Row L
 | Personalisation | Remember only **stable facts** (skin type, shoe size); gift searches never use or change my profile | "Men" and "office" were wrongly remembered from one search | Remember everything (profile gets polluted), remember nothing |
 | Hosting region | Vercel functions pinned to Mumbai (`bom1`) | Users and stores are in India: fewer slow round trips | Default US region |
 | Out-of-quota fallback | Tavily web search, clearly labelled, only while SerpApi is out of searches | Keeps the site usable for testing | Show an error (honest but useless) |
+| Email sign-up | Email confirmation **off**: sign up → signed in straight away → sign out → sign in again | Supabase's built-in email service only sends to the project's own team (2 emails/hour), so confirmation emails never reached anyone else | Keep confirmation on with a custom SMTP server like Resend (the production choice: proves the email is theirs); Google sign-in only |
 | Keeping the DB awake | Daily Vercel cron calls `/api/keepalive`, which does one tiny DB write | Free Supabase projects pause after ~1 week with no activity | Remember to open the site weekly (I didn't, and it paused) |
 
 ## Concepts and terms
