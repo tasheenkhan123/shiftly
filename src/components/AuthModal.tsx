@@ -333,6 +333,11 @@ function friendlyError(msg?: string): string {
   if (!msg) return 'Something went wrong. Please try again.';
   // Browsers word network failures differently: Chrome "Failed to fetch", Safari "Load failed", Node "fetch failed"
   if (/failed to fetch|fetch failed|load failed|networkerror/i.test(msg)) return ACCOUNTS_DOWN;
+  // Supabase's built-in email service only delivers to the project's team (and 2 emails/hour) until a custom
+  // SMTP server is set up, so confirmation/reset emails to anyone else fail with these messages
+  if (/email address not authorized|error sending (confirmation|recovery|magic link)? ?email/i.test(msg))
+    return "We couldn't send an email to that address right now. Please use Continue with Google instead.";
+  if (/email rate limit/i.test(msg)) return 'Too many emails sent in the last hour. Please try again later, or use Continue with Google.';
   if (/invalid login credentials/i.test(msg)) return 'Wrong email or password.';
   if (/email not confirmed/i.test(msg)) return 'Please confirm your email first. Check your inbox for the link.';
   if (/already registered|already exists/i.test(msg)) return 'An account with this email already exists. Try signing in.';
